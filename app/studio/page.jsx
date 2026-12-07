@@ -1,6 +1,6 @@
 import StyleFitApp from "../components/StyleFitApp";
 
-const studioFeatures = ["tryon", "style", "stylist", "profile"];
+const studioFeatures = ["tryon", "style", "tailoring", "profile"];
 
 export default function StudioPage({ searchParams }) {
   const requestedFeature = searchParams?.feature;

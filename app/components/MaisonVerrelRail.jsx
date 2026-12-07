@@ -2,7 +2,7 @@
 
 import Link from "next/link";
 import { useCallback, useEffect, useRef, useState } from "react";
-import { MessageCircle, Ruler, Sparkles, WandSparkles } from "lucide-react";
+import { Ruler, Scissors, Sparkles, WandSparkles } from "lucide-react";
 import "./maison-verrel.css";
 
 const CDN =
@@ -551,13 +551,13 @@ export default function MaisonVerrelRail() {
               <p>Browse pieces and build looks around your personal taste.</p>
               <span className="website-feature-action">Explore feature <ArrowIcon /></span>
             </Link>
-            <Link className="website-feature-card" href="/studio?feature=stylist">
+            <Link className="website-feature-card" href="/studio?feature=tailoring">
               <div className="website-feature-card-top">
                 <span className="website-feature-number">03</span>
-                <span className="website-feature-icon"><MessageCircle size={18} /></span>
+                <span className="website-feature-icon"><Scissors size={18} /></span>
               </div>
-              <h3>AI stylist</h3>
-              <p>Get outfit inspiration for occasions, colours, and moods.</p>
+              <h3>Tailoring</h3>
+              <p>Generate a measured cutout guide to review with your tailor.</p>
               <span className="website-feature-action">Explore feature <ArrowIcon /></span>
             </Link>
             <Link className="website-feature-card" href="/studio?feature=profile">

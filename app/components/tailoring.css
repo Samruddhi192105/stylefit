@@ -1,0 +1,421 @@
+.tailoring-page {
+  max-width: 1440px;
+  margin: 0 auto;
+  padding-bottom: 42px;
+}
+
+.tailoring-page .page-heading {
+  margin-bottom: 24px;
+}
+
+.tailoring-page .page-heading h1 {
+  margin: 8px 0 7px;
+  color: #293a31;
+  font-size: clamp(32px, 3.2vw, 43px);
+  letter-spacing: -.045em;
+}
+
+.tailoring-page .page-heading h1 em {
+  color: #8d795f;
+  font-family: Georgia, serif;
+  font-weight: 400;
+}
+
+.tailoring-page .page-heading p {
+  max-width: 580px;
+  color: #77786e;
+  font-size: 13px;
+  line-height: 1.7;
+}
+
+.tailoring-page .eyebrow {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  color: #8c785f;
+  font-size: 9px;
+  font-weight: 700;
+  letter-spacing: .16em;
+}
+
+.tailoring-layout {
+  display: grid;
+  grid-template-columns: minmax(330px, .82fr) minmax(0, 1.18fr);
+  align-items: start;
+  gap: 18px;
+}
+
+.tailoring-card {
+  min-width: 0;
+  padding: 22px;
+  border: 1px solid #e9e7df;
+  border-radius: 16px;
+  background: #fff;
+  box-shadow: 0 8px 28px rgb(46 51 41 / 4%);
+}
+
+.tailoring-card-heading {
+  display: flex;
+  align-items: flex-start;
+  gap: 12px;
+  margin-bottom: 22px;
+}
+
+.tailoring-step {
+  display: grid;
+  width: 32px;
+  height: 32px;
+  flex: 0 0 32px;
+  place-items: center;
+  border-radius: 10px;
+  background: #edf1e9;
+  color: #49624c;
+  font-size: 10px;
+  font-weight: 700;
+  letter-spacing: .04em;
+}
+
+.tailoring-card-heading h2 {
+  margin: 1px 0 5px;
+  color: #30362e;
+  font-size: 16px;
+  letter-spacing: -.02em;
+}
+
+.tailoring-card-heading p {
+  margin: 0;
+  color: #85867c;
+  font-size: 11px;
+  line-height: 1.55;
+}
+
+.tailoring-garments {
+  min-width: 0;
+  margin: 0;
+  padding: 0;
+  border: 0;
+}
+
+.tailoring-garments legend,
+.tailoring-section-label strong {
+  margin-bottom: 10px;
+  color: #41443d;
+  font-size: 11px;
+  font-weight: 700;
+}
+
+.tailoring-garment-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 8px;
+}
+
+.tailoring-garment-option {
+  display: flex;
+  min-width: 0;
+  min-height: 62px;
+  align-items: flex-start;
+  gap: 9px;
+  padding: 11px 10px;
+  border: 1px solid #e9e8e1;
+  border-radius: 10px;
+  background: #fff;
+  color: #77786e;
+  text-align: left;
+  cursor: pointer;
+  transition: border-color .16s ease, background .16s ease, color .16s ease;
+}
+
+.tailoring-garment-option:hover {
+  border-color: #b7c3b2;
+  background: #fafbf8;
+}
+
+.tailoring-garment-option.selected {
+  border-color: #768a72;
+  background: #f1f4ee;
+  color: #3e5944;
+  box-shadow: inset 0 0 0 1px #768a72;
+}
+
+.tailoring-garment-option > svg {
+  flex: 0 0 auto;
+  margin-top: 1px;
+}
+
+.tailoring-garment-option span {
+  display: grid;
+  min-width: 0;
+  gap: 4px;
+}
+
+.tailoring-garment-option strong {
+  color: #42463f;
+  font-size: 10px;
+  font-weight: 700;
+}
+
+.tailoring-garment-option small {
+  color: #898a80;
+  font-size: 9px;
+  line-height: 1.35;
+}
+
+.tailoring-measurements {
+  margin-top: 22px;
+}
+
+.tailoring-section-label {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-bottom: 10px;
+}
+
+.tailoring-section-label strong {
+  margin: 0;
+}
+
+.tailoring-section-label span {
+  color: #96978d;
+  font-size: 9px;
+}
+
+.tailoring-field-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 12px 10px;
+}
+
+.tailoring-field-grid label {
+  display: grid;
+  min-width: 0;
+  gap: 6px;
+  color: #66695f;
+  font-size: 10px;
+  font-weight: 600;
+}
+
+.tailoring-input-unit {
+  display: flex;
+  height: 39px;
+  align-items: center;
+  border: 1px solid #e8e7df;
+  border-radius: 8px;
+  background: #fff;
+}
+
+.tailoring-input-unit:focus-within {
+  border-color: #8c9d86;
+  box-shadow: 0 0 0 3px rgb(109 133 102 / 10%);
+}
+
+.tailoring-input-unit input {
+  width: 100%;
+  min-width: 0;
+  height: 100%;
+  padding: 0 10px;
+  border: 0;
+  outline: 0;
+  background: transparent;
+  color: #343a32;
+  font: inherit;
+  font-size: 12px;
+}
+
+.tailoring-input-unit span {
+  padding-right: 10px;
+  color: #9a9b91;
+  font-size: 9px;
+}
+
+.tailoring-generate,
+.tailoring-download {
+  display: inline-flex;
+  min-height: 40px;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  border: 0;
+  border-radius: 9px;
+  background: #304638;
+  color: #fff;
+  font-size: 11px;
+  font-weight: 700;
+  cursor: pointer;
+  transition: background .16s ease, transform .16s ease;
+}
+
+.tailoring-generate {
+  width: 100%;
+  margin-top: 18px;
+}
+
+.tailoring-generate:hover,
+.tailoring-download:hover {
+  transform: translateY(-1px);
+  background: #263a2d;
+}
+
+.tailoring-error {
+  margin: 13px 0 0;
+  color: #9b4540;
+  font-size: 11px;
+  line-height: 1.5;
+}
+
+.tailoring-helper {
+  display: flex;
+  align-items: flex-start;
+  gap: 7px;
+  margin: 15px 0 0;
+  color: #85867c;
+  font-size: 10px;
+  line-height: 1.55;
+}
+
+.tailoring-helper svg {
+  flex: 0 0 auto;
+  margin-top: 1px;
+  color: #9a8668;
+}
+
+.tailoring-preview-summary {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  margin: -2px 0 14px;
+}
+
+.tailoring-preview-summary > div {
+  display: grid;
+  gap: 4px;
+}
+
+.tailoring-preview-summary > div span {
+  color: #7d8c74;
+  font-size: 8px;
+  font-weight: 700;
+  letter-spacing: .14em;
+}
+
+.tailoring-preview-summary strong {
+  color: #354336;
+  font-size: 13px;
+}
+
+.tailoring-download {
+  flex: 0 0 auto;
+  padding: 0 12px;
+  background: #edf1e9;
+  color: #3d5945;
+}
+
+.tailoring-download:hover {
+  background: #dfe8dc;
+}
+
+.tailoring-svg-frame {
+  max-height: 560px;
+  overflow: auto;
+  border: 1px solid #e9e8e1;
+  border-radius: 10px;
+  background: #fbfbf8;
+}
+
+.tailoring-svg {
+  display: block;
+  width: 100%;
+  height: auto;
+}
+
+.tailoring-output-details {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 7px 14px;
+  margin-top: 11px;
+  color: #71766b;
+  font-size: 9px;
+}
+
+.tailoring-output-details span + span::before {
+  content: "·";
+  margin-right: 14px;
+  color: #b1aa9c;
+}
+
+.tailoring-empty {
+  display: grid;
+  min-height: 350px;
+  align-content: center;
+  justify-items: center;
+  padding: 32px;
+  border: 1px dashed #deded5;
+  border-radius: 11px;
+  background: #fbfbf8;
+  text-align: center;
+}
+
+.tailoring-empty-icon {
+  display: grid;
+  width: 54px;
+  height: 54px;
+  place-items: center;
+  border-radius: 17px;
+  background: #edf1e9;
+  color: #557052;
+}
+
+.tailoring-empty h3 {
+  margin: 17px 0 7px;
+  color: #3d443b;
+  font-size: 14px;
+}
+
+.tailoring-empty p {
+  max-width: 270px;
+  margin: 0;
+  color: #85867c;
+  font-size: 11px;
+  line-height: 1.65;
+}
+
+.tailoring-disclaimer {
+  margin: 14px 0 0;
+  color: #8b8b81;
+  font-size: 9px;
+  line-height: 1.6;
+}
+
+@media (max-width: 1120px) {
+  .tailoring-layout {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+
+@media (max-width: 560px) {
+  .tailoring-page .page-heading {
+    margin-bottom: 18px;
+  }
+
+  .tailoring-card {
+    padding: 16px;
+    border-radius: 13px;
+  }
+
+  .tailoring-garment-grid,
+  .tailoring-field-grid {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .tailoring-preview-summary {
+    align-items: flex-start;
+    flex-direction: column;
+  }
+
+  .tailoring-empty {
+    min-height: 270px;
+    padding: 22px;
+  }
+}

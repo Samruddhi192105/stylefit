@@ -588,7 +588,6 @@
   padding-top: 36px;
 }
 
-.app-shell .chat-panel,
 .app-shell .profile-panel,
 .app-shell .size-panel {
   border: 1px solid #e8e7df;
@@ -597,16 +596,6 @@
   box-shadow: 0 8px 26px rgb(52 54 42 / 5%);
 }
 
-.app-shell .chat-header,
-.app-shell .chat-compose {
-  border-color: #efeee8;
-}
-
-.app-shell .chat-compose input {
-  border: 1px solid #e7e5dd;
-  border-radius: 10px;
-  background: #fbfaf7;
-}
 
 .app-shell .profile-layout {
   gap: 18px;
