@@ -401,17 +401,8 @@ export default function MaisonVerrelRail() {
         style={{ "--u": metrics.u }}
       >
         <div className="rail-stage">
-          <header className="rail-nav">
-            <Link className="rail-wordmark" href="/" aria-label="StyleFit AI Wardrobe Studio home">
-              <StyleFitLogo />
-            </Link>
-          </header>
-
-          <h1 className="rail-headline">
-            <span className="headline-word word-one">Silhouettes</span>
-            <span className="headline-word word-two">that</span>
-            <span className="headline-word word-three">hang</span>
-            <span className="headline-word word-four">right.</span>
+          <h1 className="rail-headline stylefit-headline">
+            <span className="headline-word word-one">StyleFit</span>
           </h1>
 
           <svg
@@ -482,18 +473,6 @@ export default function MaisonVerrelRail() {
           </div>
 
           <div className="rail-footer">
-            <div className="rail-hint">
-              <span className="hint-rule" />
-              {hovered === null ? (
-                <span className="hint-text">
-                  {metrics.mobile ? "Drag the rail to explore" : "Hover to explore · drag to scroll"}
-                </span>
-              ) : (
-                <span className="hover-label">
-                  <strong>{GARMENTS[GARMENT_ORDER[hovered]].name}</strong>
-                </span>
-              )}
-            </div>
             <div className="rail-progress" aria-hidden="true">
               <span ref={progressThumbRef} />
             </div>
@@ -504,16 +483,15 @@ export default function MaisonVerrelRail() {
 
       </main>
 
-      <section className="website-intro" aria-labelledby="website-intro-title">
+      <section className="website-intro" aria-label="Get started with StyleFit">
         <div className="website-intro-inner">
-          <div className="website-intro-kicker">YOUR PERSONAL STYLE STUDIO</div>
-          <h2 id="website-intro-title">StyleFit</h2>
-          <p>Discover your style, try new looks, and find the fit that feels right.</p>
+          <Link className="website-login-link" href="/login">
+            Log In <ArrowIcon />
+          </Link>
           <Link className="website-intro-link" href="/studio">
-            Explore the studio <ArrowIcon />
+            Explore StyleFit <ArrowIcon />
           </Link>
         </div>
-        <span className="website-intro-note" aria-hidden="true">STYLE · FIT · CONFIDENCE</span>
       </section>
 
       <section className="website-about" id="about">
@@ -613,8 +591,7 @@ export default function MaisonVerrelRail() {
         <Link className="website-footer-brand" href="/" aria-label="StyleFit AI Wardrobe Studio home">
           <StyleFitLogo />
         </Link>
-        <span>Style that feels like you.</span>
-        <Link href="/studio">Log In</Link>
+        <span>© 2026 StyleFit. All rights reserved.</span>
       </footer>
     </>
   );
