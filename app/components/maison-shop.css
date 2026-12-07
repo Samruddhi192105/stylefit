@@ -1,0 +1,294 @@
+.vell-shop-link {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  margin-left: auto;
+  color: var(--ink-2) !important;
+  font-size: 12px !important;
+}
+
+.vell-shop-link svg {
+  width: 14px;
+}
+
+.vell-view.vell-shop-view {
+  overflow-y: auto;
+  scrollbar-width: thin;
+  scrollbar-color: rgba(255,255,255,.35) transparent;
+  padding-right: 4px;
+}
+
+.vell-shop-search {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  height: 38px;
+  flex: 0 0 38px;
+  padding: 0 10px;
+  margin-top: 12px;
+  border: 1px solid var(--line);
+  border-radius: 12px;
+  background: var(--glass-2);
+}
+
+.vell-shop-search svg {
+  width: 16px;
+  color: var(--ink-2);
+}
+
+.vell-shop-search input {
+  width: 100%;
+  min-width: 0;
+  border: 0;
+  outline: 0;
+  color: #fff;
+  background: transparent;
+  font: inherit;
+  font-size: 12px;
+}
+
+.vell-shop-search input::placeholder {
+  color: var(--ink-3);
+}
+
+.vell-shop-categories {
+  display: flex;
+  gap: 15px;
+  overflow-x: auto;
+  margin-top: 10px;
+  border-bottom: 1px solid var(--line);
+  white-space: nowrap;
+}
+
+.vell-shop-categories button {
+  position: relative;
+  flex: 0 0 auto;
+  padding: 8px 0;
+  color: var(--ink-2);
+  font-size: 12px;
+}
+
+.vell-shop-categories button.active {
+  color: #fff;
+}
+
+.vell-shop-categories button.active::after {
+  position: absolute;
+  right: 0;
+  bottom: -1px;
+  left: 0;
+  height: 2px;
+  background: #fff;
+  content: "";
+}
+
+.vell-shop-heading {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-top: 14px;
+}
+
+.vell-shop-heading h4 {
+  margin: 0;
+  font-size: 13px;
+  font-weight: 500;
+}
+
+.vell-shop-heading button,
+.vell-shop-heading > span {
+  color: var(--ink-2);
+  font-size: 11px;
+}
+
+.vell-products-heading {
+  margin-top: 14px;
+}
+
+.vell-product-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 12px;
+  margin-top: 9px;
+}
+
+.vell-product {
+  position: relative;
+  min-width: 0;
+}
+
+.vell-product-pick {
+  position: relative;
+  display: block;
+  width: 100%;
+  padding: 0 !important;
+  overflow: hidden;
+  border: 1px solid rgba(255,255,255,.22) !important;
+  border-radius: 9px !important;
+  background: rgba(255,255,255,.12) !important;
+}
+
+.vell-product.worn .vell-product-pick {
+  border-color: rgba(255,255,255,.9) !important;
+}
+
+.vell-product-image,
+.vell-recommendation-image {
+  display: block;
+  width: 100%;
+  aspect-ratio: 523 / 400;
+  background-color: rgba(255,255,255,.10);
+  background-repeat: no-repeat;
+}
+
+.vell-product-heart {
+  position: absolute;
+  top: 7px;
+  right: 7px;
+  display: grid;
+  width: 27px;
+  height: 27px;
+  place-items: center;
+  border-radius: 50% !important;
+  background: rgba(255,255,255,.92) !important;
+  color: #222 !important;
+  transform: scale(.85);
+  transition: transform .2s ease;
+}
+
+.vell-product-heart:hover,
+.vell-product-heart.saved {
+  transform: scale(1);
+}
+
+.vell-product-heart svg {
+  width: 15px;
+  height: 15px;
+}
+
+.vell-wearing,
+.vell-try-on {
+  position: absolute;
+  bottom: 7px;
+  padding: 5px 7px;
+  border-radius: 6px;
+  font-size: 9px;
+}
+
+.vell-wearing {
+  left: 7px;
+  background: #252426;
+  color: #fff;
+}
+
+.vell-try-on {
+  right: 7px;
+  background: #fff;
+  color: #242326;
+  opacity: 0;
+  transition: opacity .2s ease;
+}
+
+.vell-product-pick:hover .vell-try-on {
+  opacity: 1;
+}
+
+.vell-product-info {
+  display: grid;
+  grid-template-columns: 1fr;
+  gap: 3px 6px;
+  padding: 6px 1px 0;
+  font-size: 11px;
+}
+
+.vell-product-info small {
+  grid-column: 1 / -1;
+  color: var(--ink-3);
+  font-size: 9px;
+  font-weight: 600;
+  letter-spacing: .08em;
+}
+
+.vell-product-info > span {
+  overflow: hidden;
+  color: var(--ink-2);
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.vell-shop-empty,
+.vell-shop-error {
+  padding: 12px;
+  border-radius: 10px;
+  background: var(--glass-2);
+  color: var(--ink-2);
+  font-size: 12px;
+}
+
+.vell-shop-heading > svg {
+  width: 15px;
+}
+
+.vell-recommendations {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 8px;
+  margin-top: 8px;
+}
+
+.vell-recommendations button {
+  min-width: 0;
+  text-align: left;
+}
+
+.vell-recommendation-image {
+  margin-bottom: 5px;
+  border-radius: 7px;
+}
+
+.vell-recommendations small,
+.vell-recommendations b {
+  display: block;
+  overflow: hidden;
+  font-size: 9px;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.vell-recommendations small {
+  color: var(--ink-3);
+}
+
+.vell-recommendations b {
+  margin: 2px 0;
+  font-weight: 500;
+}
+
+.vell-back-outfits {
+  display: inline-flex;
+  align-items: center;
+  gap: 3px;
+  margin: 14px 0 3px;
+  color: var(--ink-2) !important;
+  font-size: 11px !important;
+}
+
+.vell-back-outfits svg {
+  width: 14px;
+  transform: rotate(180deg);
+}
+
+#scan.go.maison-scan {
+  animation-duration: 720ms;
+}
+
+.vell-composite-in {
+  clip-path: inset(0 0 100% 0);
+  animation: maison-wipe 720ms cubic-bezier(.7,0,.25,1) forwards;
+}
+
+@keyframes maison-wipe {
+  to {
+    clip-path: inset(0 0 0 0);
+  }
+}
