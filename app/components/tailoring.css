@@ -161,6 +161,131 @@
   line-height: 1.35;
 }
 
+.tailoring-wardrobe {
+  margin-top: 20px;
+}
+
+.tailoring-wardrobe-toggle {
+  display: inline-flex;
+  min-height: 38px;
+  align-items: center;
+  gap: 8px;
+  padding: 0 12px;
+  border: 1px solid #dfe4da;
+  border-radius: 9px;
+  background: #f7f8f4;
+  color: #3e5944;
+  font-size: 11px;
+  font-weight: 700;
+  cursor: pointer;
+}
+
+.tailoring-wardrobe-toggle:hover {
+  border-color: #b7c3b2;
+  background: #f1f4ee;
+}
+
+.tailoring-wardrobe-toggle span {
+  color: #85867c;
+  font-size: 9px;
+  font-weight: 500;
+}
+
+.tailoring-wardrobe-panel {
+  margin-top: 10px;
+  padding: 11px;
+  border: 1px solid #e9e8e1;
+  border-radius: 11px;
+  background: #fbfbf8;
+}
+
+.tailoring-wardrobe-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(88px, 1fr));
+  gap: 9px;
+  max-height: 255px;
+  overflow: auto;
+}
+
+.tailoring-wardrobe-photo {
+  display: grid;
+  min-width: 0;
+  gap: 6px;
+  padding: 5px;
+  border: 1px solid #e9e8e1;
+  border-radius: 9px;
+  background: #fff;
+  color: #62665d;
+  text-align: left;
+  cursor: pointer;
+}
+
+.tailoring-wardrobe-photo:hover,
+.tailoring-wardrobe-photo.selected {
+  border-color: #768a72;
+  box-shadow: 0 0 0 1px #768a72;
+}
+
+.tailoring-wardrobe-photo img {
+  display: block;
+  width: 100%;
+  aspect-ratio: 1;
+  border-radius: 6px;
+  object-fit: cover;
+  background: #f5f4ef;
+}
+
+.tailoring-wardrobe-photo span {
+  overflow: hidden;
+  padding: 0 2px 2px;
+  font-size: 9px;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.tailoring-wardrobe-selection {
+  display: flex;
+  align-items: center;
+  gap: 9px;
+  margin-top: 10px;
+  padding: 7px;
+  border: 1px solid #e9e8e1;
+  border-radius: 9px;
+  background: #fff;
+}
+
+.tailoring-wardrobe-selection img {
+  width: 42px;
+  height: 42px;
+  border-radius: 6px;
+  object-fit: cover;
+}
+
+.tailoring-wardrobe-selection span {
+  min-width: 0;
+  flex: 1;
+  overflow: hidden;
+  color: #42463f;
+  font-size: 10px;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.tailoring-wardrobe-selection button {
+  padding: 5px 7px;
+  border: 1px solid #e9e8e1;
+  border-radius: 7px;
+  background: #fff;
+  color: #77786e;
+  font-size: 9px;
+  cursor: pointer;
+}
+
+.tailoring-wardrobe-selection button:hover {
+  border-color: #b7c3b2;
+  color: #3e5944;
+}
+
 .tailoring-measurements {
   margin-top: 22px;
 }
