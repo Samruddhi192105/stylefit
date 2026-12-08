@@ -4,11 +4,13 @@ import { useEffect, useRef, useState } from "react";
 import Image from "next/image";
 import {
   Check,
+  ImagePlus,
   Info,
   Pencil,
   Shirt,
   Trash2,
   Upload,
+  X,
 } from "lucide-react";
 
 const categories = [
@@ -119,6 +121,12 @@ export default function WardrobePage() {
     setMessage("");
     setSelectedFile(file);
     setPreviewUrl(URL.createObjectURL(file));
+  }
+
+  function clearSelectedFile() {
+    setSelectedFile(null);
+    setPreviewUrl("");
+    if (fileInputRef.current) fileInputRef.current.value = "";
   }
 
   async function submitUpload(event) {
@@ -247,18 +255,57 @@ export default function WardrobePage() {
           </div>
         </div>
         <form ref={formRef} onSubmit={submitUpload}>
-          <div className="profile-fields">
-            <label>
-              Clothing photo
-              <input
-                ref={fileInputRef}
-                type="file"
-                name="photo"
-                accept=".jpg,.jpeg,.png,.webp,image/jpeg,image/png,image/webp"
-                onChange={chooseFile}
-                disabled={uploading}
+          <input
+            ref={fileInputRef}
+            className="wardrobe-file-input"
+            type="file"
+            name="photo"
+            accept=".jpg,.jpeg,.png,.webp,image/jpeg,image/png,image/webp"
+            onChange={chooseFile}
+            disabled={uploading}
+            hidden
+          />
+          <div className="wardrobe-upload-photo">
+            {previewUrl ? (
+              <Image
+                className="wardrobe-upload-preview"
+                src={previewUrl}
+                alt="Preview of the clothing photo to upload"
+                width={160}
+                height={160}
+                unoptimized
               />
-            </label>
+            ) : (
+              <div className="wardrobe-upload-placeholder" aria-hidden="true">
+                <ImagePlus size={27} />
+              </div>
+            )}
+            <div className="wardrobe-upload-copy">
+              <strong>{selectedFile ? selectedFile.name : "Choose a clothing photo"}</strong>
+              <span>JPG, JPEG, PNG, or WEBP · Maximum 8 MB</span>
+              <div className="wardrobe-upload-actions">
+                <button
+                  className="btn-secondary"
+                  type="button"
+                  onClick={() => fileInputRef.current?.click()}
+                  disabled={uploading}
+                >
+                  <Upload size={15} /> {selectedFile ? "Change photo" : "Choose photo"}
+                </button>
+                {selectedFile && (
+                  <button
+                    className="btn-secondary"
+                    type="button"
+                    onClick={clearSelectedFile}
+                    disabled={uploading}
+                  >
+                    <X size={15} /> Remove
+                  </button>
+                )}
+              </div>
+            </div>
+          </div>
+          <div className="profile-fields">
             <label>
               Clothing name (optional)
               <input
@@ -289,21 +336,8 @@ export default function WardrobePage() {
           {uploading && (
             <p className="file-hint" role="status">Uploading clothing photo: {uploadProgress}%</p>
           )}
-          {previewUrl && (
-            <div className="person-dropzone">
-              <Image
-                className="person-preview"
-                src={previewUrl}
-                alt="Preview of the clothing photo to upload"
-                width={560}
-                height={560}
-                unoptimized
-              />
-            </div>
-          )}
-          {selectedFile && <p className="file-hint">{selectedFile.name}</p>}
           <div className="profile-actions">
-            <button className="btn-primary" type="submit" disabled={uploading}>
+            <button className="btn-primary" type="submit" disabled={uploading || !selectedFile}>
               <Upload size={16} /> {uploading ? "Uploading..." : "Add to wardrobe"}
             </button>
           </div>

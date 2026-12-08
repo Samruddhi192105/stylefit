@@ -252,6 +252,7 @@ export default function TailoringTool({ measurements }) {
   const [fabric, setFabric] = useState("Cotton");
   const [savedWardrobeItems, setSavedWardrobeItems] = useState([]);
   const [selectedWardrobeItemId, setSelectedWardrobeItemId] = useState("");
+  const [wardrobePickerOpen, setWardrobePickerOpen] = useState(false);
   const [wardrobeLoading, setWardrobeLoading] = useState(true);
   const [wardrobeError, setWardrobeError] = useState("");
   const [generating, setGenerating] = useState(false);
@@ -308,6 +309,13 @@ export default function TailoringTool({ measurements }) {
   function selectGarment(nextGarment) {
     setGarment(nextGarment);
     setLength(defaultLengths[nextGarment]);
+    setPattern(null);
+    setError("");
+  }
+
+  function selectWardrobeItem(itemId) {
+    setSelectedWardrobeItemId(itemId);
+    setWardrobePickerOpen(false);
     setPattern(null);
     setError("");
   }
@@ -400,36 +408,70 @@ export default function TailoringTool({ measurements }) {
               </div>
             </fieldset>
 
-            <div className="tailoring-field-grid">
-              <label className="fit-select" htmlFor="tailoring-saved-wardrobe-item">
-                Saved wardrobe photo
-                <select
-                  id="tailoring-saved-wardrobe-item"
-                  value={selectedWardrobeItemId}
-                  onChange={(event) => {
-                    setSelectedWardrobeItemId(event.target.value);
-                    setPattern(null);
-                    setError("");
-                  }}
-                  disabled={wardrobeLoading || savedWardrobeItems.length === 0}
-                >
-                  <option value="">
-                    {wardrobeLoading ? "Loading saved wardrobe..." : "Choose a saved photo (optional)"}
-                  </option>
-                  {savedWardrobeItems.map((item, index) => (
-                    <option key={item.id} value={item.id}>
-                      {item.name || `Saved item ${index + 1}`} · {wardrobeCategoryNames[item.category] || "Other"}
-                    </option>
-                  ))}
-                </select>
-              </label>
+            <div className="tailoring-wardrobe">
+              <button
+                className="tailoring-wardrobe-toggle"
+                type="button"
+                aria-expanded={wardrobePickerOpen}
+                aria-controls="tailoring-wardrobe-photos"
+                onClick={() => setWardrobePickerOpen((open) => !open)}
+              >
+                <Shirt size={16} />
+                {wardrobePickerOpen ? "Hide wardrobe" : "My Wardrobe"}
+                <span>{wardrobeLoading ? "Loading..." : `${savedWardrobeItems.length} photos`}</span>
+              </button>
+
+              {selectedWardrobeItem && (
+                <div className="tailoring-wardrobe-selection">
+                  <Image
+                    src={selectedWardrobeItem.imageUrl}
+                    alt=""
+                    width={56}
+                    height={56}
+                    unoptimized
+                  />
+                  <span>{selectedWardrobeItem.name || wardrobeCategoryNames[selectedWardrobeItem.category] || "Wardrobe photo"}</span>
+                  <button type="button" onClick={() => selectWardrobeItem("")}>
+                    Remove
+                  </button>
+                </div>
+              )}
+
+              {wardrobePickerOpen && (
+                <div className="tailoring-wardrobe-panel" id="tailoring-wardrobe-photos">
+                  {wardrobeLoading ? (
+                    <p className="tailoring-helper" role="status">Loading your wardrobe...</p>
+                  ) : savedWardrobeItems.length > 0 ? (
+                    <div className="tailoring-wardrobe-grid" aria-label="Photos saved in your wardrobe">
+                      {savedWardrobeItems.map((item) => (
+                        <button
+                          className={`tailoring-wardrobe-photo ${selectedWardrobeItemId === item.id ? "selected" : ""}`}
+                          key={item.id}
+                          type="button"
+                          aria-pressed={selectedWardrobeItemId === item.id}
+                          onClick={() => selectWardrobeItem(item.id)}
+                        >
+                          <Image
+                            src={item.imageUrl}
+                            alt={item.name || wardrobeCategoryNames[item.category] || "Wardrobe photo"}
+                            width={120}
+                            height={120}
+                            loading="lazy"
+                            unoptimized
+                          />
+                          <span>{item.name || wardrobeCategoryNames[item.category] || "Wardrobe photo"}</span>
+                        </button>
+                      ))}
+                    </div>
+                  ) : (
+                    <p className="tailoring-helper" role="status">
+                      No saved photos found. Add a photo to My Wardrobe to select it here.
+                    </p>
+                  )}
+                </div>
+              )}
             </div>
             {wardrobeError && <p className="tailoring-error" role="alert">{wardrobeError}</p>}
-            {!wardrobeLoading && !wardrobeError && savedWardrobeItems.length === 0 && (
-              <p className="tailoring-helper" role="status">
-                No saved photos found. Add a photo to My Wardrobe to select it here.
-              </p>
-            )}
 
             <div className="tailoring-measurements">
               <div className="tailoring-section-label">
