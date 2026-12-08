@@ -6,7 +6,7 @@ import {
   Shirt, Sparkles, Camera, Upload, UserRound,
   ChevronDown, ChevronRight, Check, Plus, Ruler, Clock3, WandSparkles, Menu,
   X, Image as ImageIcon, ArrowRight, RefreshCw, Info, Scissors,
-  CircleHelp, ScanFace, Trash2
+  CircleHelp, ScanFace, Trash2, LogOut
 } from 'lucide-react';
 import StyleFitStudio from './StyleFitStudio';
 import TailoringTool from './TailoringTool';
@@ -31,7 +31,7 @@ function StyleFitMark() {
     <path d="m25 4.5 1.1 2.9L29 8.5l-2.9 1.1L25 12.5l-1.1-2.9L21 8.5l2.9-1.1L25 4.5Z"/>
   </svg>;
 }
-function App({ initialTab = 'tryon' }){
+function App({ initialTab = 'tryon', userName = 'StyleFit Studio' }){
   const [activeTab,setActiveTab] = useState(initialTab);
   const [personImage,setPersonImage] = useState('');
   const [garmentImage,setGarmentImage] = useState('');
@@ -76,7 +76,7 @@ function App({ initialTab = 'tryon' }){
     </aside>
     <main className="main-area">
       {activeTab==='style'&&<StyleFitStudio />}
-      <header className="topbar"><div className="mobile-brand"><div className="brand-mark" aria-hidden="true"><StyleFitMark /></div><strong>stylefit</strong></div><div className="breadcrumbs"><Link href="/" style={{color:'inherit',textDecoration:'none'}}>Studio</Link> <ChevronRight size={14}/> <span>{({tryon:'Virtual try-on',style:'Style studio',tailoring:'Tailoring',profile:'My measurements'})[activeTab]}</span></div><div className="top-actions"><button className="icon-button" title="Help" onClick={()=>setNotice('Choose a photo and a garment to start styling.')}><CircleHelp size={18}/></button><div className="avatar small">S</div></div></header>
+      <header className="topbar"><div className="mobile-brand"><div className="brand-mark" aria-hidden="true"><StyleFitMark /></div><strong>stylefit</strong></div><div className="breadcrumbs"><Link href="/" style={{color:'inherit',textDecoration:'none'}}>Studio</Link> <ChevronRight size={14}/> <span>{({tryon:'Virtual try-on',style:'Style studio',tailoring:'Tailoring',profile:'My measurements'})[activeTab]}</span></div><div className="top-actions"><button className="icon-button" title="Help" onClick={()=>setNotice('Choose a photo and a garment to start styling.')}><CircleHelp size={18}/></button><form action="/api/auth/logout" method="post"><button className="icon-button" type="submit" title="Log out" aria-label="Log out"><LogOut size={18}/></button></form><div className="avatar small" title={userName}>{userName.charAt(0).toUpperCase()}</div></div></header>
       {notice&&<div className="notice"><Info size={16}/><span>{notice}</span><button onClick={()=>setNotice('')} aria-label="Dismiss"><X size={15}/></button></div>}
       {activeTab==='tryon'&&<div className="page-content">
         <div className="page-heading"><div><div className="eyebrow"><Sparkles size={14}/> YOUR PERSONAL FITTING ROOM</div><h1>See it on <em>you.</em></h1><p>Try a new look before you commit. Upload your photo, choose a piece, and let your style take shape.</p></div><div className="heading-chip"><span className="live-dot"/> AI STUDIO <span className="chip-divider"/> v1.0</div></div>

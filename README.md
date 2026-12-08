@@ -19,6 +19,20 @@ Responsive frontend prototype for the StyleFit AI virtual try-on student project
    ```
 5. Open http://localhost:3000
 
+## Authentication
+
+Authentication uses the existing Prisma `User` model and generated client. Add a
+random secret of at least 32 bytes to your local `.env` file:
+
+```env
+AUTH_SECRET=<random-secret>
+```
+
+Generate a value with `node -e "console.log(require('crypto').randomBytes(32).toString('base64url'))"`.
+Registration is available from `/login`; successful login opens `/studio`, which
+redirects unauthenticated visitors to `/login`. Use the Log out button in the studio
+header to end the cookie session.
+
 For a production build, run `npm run build`, then `npm start`.
 
 ## Included
