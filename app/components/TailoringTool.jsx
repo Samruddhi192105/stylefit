@@ -1,8 +1,12 @@
 "use client";
 
-import { useRef, useState } from "react";
+import { useEffect, useRef, useState } from "react";
+import Image from "next/image";
 import { Download, Info, Layers, Ruler, Scissors, Shirt } from "lucide-react";
 import "./tailoring.css";
+
+const clothingSizes = ["XS", "S", "M", "L", "XL", "XXL"];
+const fabricTypes = ["Cotton", "Linen", "Silk", "Wool", "Other"];
 
 const garmentOptions = [
   { id: "top", label: "Top / blouse", detail: "Front and back panels", icon: Shirt },
@@ -58,7 +62,7 @@ function createPatternPiece(label, quantity, baseWidthCm, baseHeightCm, shape, s
   };
 }
 
-function createPattern(garment, values, lengthCm, seamAllowanceCm) {
+function createPattern(garment, values, lengthCm, seamAllowanceCm, size, fabric) {
   const readMeasurement = (key, label, min, max) => {
     const value = Number(values[key]);
     if (!Number.isFinite(value) || value < min || value > max) {
@@ -210,6 +214,8 @@ function createPattern(garment, values, lengthCm, seamAllowanceCm) {
   return {
     title: garmentNames[garment],
     garment,
+    size,
+    fabric,
     allowance,
     pieces: layoutPieces,
     width: margin * 2 + cellWidth * columns + columnGap,
@@ -219,6 +225,12 @@ function createPattern(garment, values, lengthCm, seamAllowanceCm) {
 
 export default function TailoringTool({ measurements }) {
   const [garment, setGarment] = useState("top");
+  const [size, setSize] = useState("M");
+  const [fabric, setFabric] = useState("Cotton");
+  const [savedDresses, setSavedDresses] = useState([]);
+  const [selectedDressId, setSelectedDressId] = useState("");
+  const [wardrobeLoading, setWardrobeLoading] = useState(true);
+  const [wardrobeError, setWardrobeError] = useState("");
   const [values, setValues] = useState({
     bust: measurements.bust || "88",
     waist: measurements.waist || "72",
@@ -231,6 +243,38 @@ export default function TailoringTool({ measurements }) {
   const [error, setError] = useState("");
   const svgRef = useRef(null);
   const fields = measurementFields[garment];
+  const selectedDress = savedDresses.find((item) => item.id === selectedDressId);
+
+  useEffect(() => {
+    let active = true;
+
+    async function loadSavedDresses() {
+      try {
+        const response = await fetch("/api/wardrobe", { cache: "no-store" });
+        const result = await response.json();
+        if (!response.ok) {
+          throw new Error(result.error || "Unable to load saved dresses.");
+        }
+
+        const dresses = result.items.filter((item) => item.category === "DRESSES");
+        if (active) {
+          setSavedDresses(dresses);
+          setWardrobeError("");
+        }
+      } catch (loadError) {
+        if (active) {
+          setWardrobeError(loadError.message || "Unable to load saved dresses.");
+        }
+      } finally {
+        if (active) setWardrobeLoading(false);
+      }
+    }
+
+    loadSavedDresses();
+    return () => {
+      active = false;
+    };
+  }, []);
 
   function updateValue(key, value) {
     setValues((current) => ({ ...current, [key]: value }));
@@ -248,7 +292,7 @@ export default function TailoringTool({ measurements }) {
   function handleGenerate(event) {
     event.preventDefault();
     try {
-      setPattern(createPattern(garment, values, length, seamAllowance));
+      setPattern(createPattern(garment, values, length, seamAllowance, size, fabric));
       setError("");
     } catch (generationError) {
       setPattern(null);
@@ -318,6 +362,33 @@ export default function TailoringTool({ measurements }) {
               </div>
             </fieldset>
 
+            <div className="tailoring-field-grid">
+              <label className="fit-select" htmlFor="tailoring-saved-dress">
+                Saved dress photo
+                <select
+                  id="tailoring-saved-dress"
+                  value={selectedDressId}
+                  onChange={(event) => setSelectedDressId(event.target.value)}
+                  disabled={wardrobeLoading || savedDresses.length === 0}
+                >
+                  <option value="">
+                    {wardrobeLoading ? "Loading saved dresses..." : "Choose a saved dress"}
+                  </option>
+                  {savedDresses.map((item, index) => (
+                    <option key={item.id} value={item.id}>
+                      {item.name || `Saved dress ${index + 1}`}
+                    </option>
+                  ))}
+                </select>
+              </label>
+            </div>
+            {wardrobeError && <p className="tailoring-error" role="alert">{wardrobeError}</p>}
+            {!wardrobeLoading && !wardrobeError && savedDresses.length === 0 && (
+              <p className="tailoring-helper" role="status">
+                No saved dresses found. Add a dress to My Wardrobe to select it here.
+              </p>
+            )}
+
             <div className="tailoring-measurements">
               <div className="tailoring-section-label">
                 <strong>Your measurements</strong>
@@ -382,6 +453,38 @@ export default function TailoringTool({ measurements }) {
                     <span>cm</span>
                   </span>
                 </label>
+                <label className="fit-select" htmlFor="tailoring-size">
+                  Clothing size
+                  <select
+                    id="tailoring-size"
+                    value={size}
+                    onChange={(event) => {
+                      setSize(event.target.value);
+                      setPattern(null);
+                      setError("");
+                    }}
+                  >
+                    {clothingSizes.map((option) => (
+                      <option key={option} value={option}>{option}</option>
+                    ))}
+                  </select>
+                </label>
+                <label className="fit-select" htmlFor="tailoring-fabric">
+                  Fabric
+                  <select
+                    id="tailoring-fabric"
+                    value={fabric}
+                    onChange={(event) => {
+                      setFabric(event.target.value);
+                      setPattern(null);
+                      setError("");
+                    }}
+                  >
+                    {fabricTypes.map((option) => (
+                      <option key={option} value={option}>{option}</option>
+                    ))}
+                  </select>
+                </label>
               </div>
             </div>
 
@@ -407,6 +510,27 @@ export default function TailoringTool({ measurements }) {
             </div>
           </div>
 
+          {selectedDress && (
+            <>
+              <div className="tailoring-preview-summary">
+                <div>
+                  <span>WARDROBE REFERENCE</span>
+                  <strong>{selectedDress.name || "Saved dress"}</strong>
+                </div>
+              </div>
+              <div className="tailoring-svg-frame">
+                <Image
+                  className="tailoring-svg"
+                  src={selectedDress.imageUrl}
+                  alt={selectedDress.name || "Selected saved dress"}
+                  width={560}
+                  height={560}
+                  unoptimized
+                />
+              </div>
+            </>
+          )}
+
           {pattern ? (
             <>
               <div className="tailoring-preview-summary">
@@ -430,7 +554,9 @@ export default function TailoringTool({ measurements }) {
                   aria-labelledby="tailoring-svg-title"
                   className="tailoring-svg"
                 >
-                  <title id="tailoring-svg-title">{pattern.title} cutout pattern</title>
+                  <title id="tailoring-svg-title">
+                    {pattern.title} cutout pattern, size {pattern.size}, {pattern.fabric}
+                  </title>
                   <defs>
                     <pattern id="tailoring-grid" width="50" height="50" patternUnits="userSpaceOnUse">
                       <path d="M 50 0 L 0 0 0 50" fill="none" stroke="#e9e9e1" strokeWidth="1" />
@@ -440,6 +566,9 @@ export default function TailoringTool({ measurements }) {
                   <rect width="100%" height="100%" fill="url(#tailoring-grid)" />
                   <text x="24" y="24" fill="#74796d" fontSize="12" fontFamily="Arial, sans-serif" letterSpacing="2">
                     STYLEFIT · CUT LINE AND STITCH LINE · MILLIMETRES
+                  </text>
+                  <text x="24" y="44" fill="#74796d" fontSize="10" fontFamily="Arial, sans-serif">
+                    SIZE {pattern.size} · FABRIC {pattern.fabric.toUpperCase()}
                   </text>
                   {pattern.pieces.map((piece, index) => (
                     <g key={`${piece.label}-${index}`} transform={`translate(${piece.x} ${piece.y})`}>
@@ -487,6 +616,8 @@ export default function TailoringTool({ measurements }) {
               </div>
               <div className="tailoring-output-details">
                 <span>{pattern.pieces.length} pattern pieces</span>
+                <span>Size {pattern.size}</span>
+                <span>{pattern.fabric}</span>
                 <span>{pattern.allowance.toFixed(1)} cm seam allowance included</span>
                 <span>SVG set to 1:1 scale in millimetres</span>
               </div>
