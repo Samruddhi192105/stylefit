@@ -1,5 +1,5 @@
-import MaisonVerrelRail from "./components/MaisonVerrelRail";
+import MaisonVerrelLandingRail from "./components/MaisonVerrelLandingRail";
 
 export default function HomePage() {
-  return <MaisonVerrelRail />;
+  return <MaisonVerrelLandingRail />;
 }

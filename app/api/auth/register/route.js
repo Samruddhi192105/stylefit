@@ -1,6 +1,6 @@
 import { NextResponse } from "next/server";
 import bcrypt from "bcryptjs";
-import { getPrisma } from "../../../lib/prisma";
+import { getPrisma } from "../../../lib/prismaClient";
 
 export const runtime = "nodejs";
 

@@ -33,22 +33,12 @@ Registration is available from `/login`; successful login opens `/studio`, which
 redirects unauthenticated visitors to `/login`. Use the Log out button in the studio
 header to end the cookie session.
 
-## My Wardrobe and Cloudinary
+## My Wardrobe Image Storage
 
-My Wardrobe uploads clothing images to Cloudinary as private assets. Add these
-server-only variables to `.env` and your deployment environment; do not prefix
-them with `NEXT_PUBLIC_`:
-
-```env
-CLOUDINARY_CLOUD_NAME=<cloud-name>
-CLOUDINARY_API_KEY=<api-key>
-CLOUDINARY_API_SECRET=<api-secret>
-```
-
-In the Cloudinary dashboard, find the cloud name, API key, and API secret under
-**Settings → Access Keys**. The API secret is used only by server routes. Wardrobe
-images are served through an authenticated app route; the original Cloudinary URL
-and public ID are not returned to the browser.
+New My Wardrobe image uploads are stored as PostgreSQL `BYTEA` data in the
+`ClothingItem` table. They are served through an authenticated, user-scoped app
+route; image bytes and storage identifiers are not returned by the wardrobe list
+API.
 
 Apply the checked-in database migration and regenerate the Prisma client:
 
@@ -61,13 +51,24 @@ For production, apply migrations with `npx prisma migrate deploy` as part of you
 release process, then run `npx prisma generate` during the build. `migrate dev`
 requires a usable shadow database.
 
-After configuring Cloudinary and migrating, sign in and open **My Wardrobe** in
-the studio sidebar. Choose a JPG, JPEG, PNG, or WEBP image up to 8 MB, preview it,
-optionally add a name, choose a category, and upload. To verify isolation, sign in
-as a second user and confirm their list is separate; requests to edit/delete the
-first user's item ID should return 404. Deleting an item removes the Cloudinary
-asset and its database row; confirm both in the Cloudinary Media Library and
-PostgreSQL.
+Existing Cloudinary-backed records remain readable. To copy any such images into
+PostgreSQL, configure the server-only `CLOUDINARY_CLOUD_NAME`,
+`CLOUDINARY_API_KEY`, and `CLOUDINARY_API_SECRET` environment variables, then run:
+
+```bash
+node scripts/backfill-wardrobe-images.mjs
+```
+
+The script validates downloaded file signatures and sizes, can be rerun safely,
+and leaves Cloudinary originals in place. Cloudinary credentials are not needed
+for new uploads or when there are no legacy images to migrate.
+
+Sign in and open **My Wardrobe** in the studio sidebar. Choose a JPG, JPEG, PNG,
+or WEBP image up to 8 MB, preview it, optionally add a name, choose a category,
+and upload. To verify isolation, sign in as a second user and confirm their list
+is separate; requests to edit/delete the first user's item ID should return 404.
+Deleting an item removes its database record and any associated legacy Cloudinary
+asset.
 
 For a production build, run `npm run build`, then `npm start`.
 

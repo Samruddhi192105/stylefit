@@ -1,7 +1,7 @@
 "use client";
 
 import { Heart, Search, ArrowRight, Palette } from 'lucide-react';
-import { GarmentArt } from './GarmentArt';
+import { GarmentArt } from './GarmentIllustration';
 
 function DiscoverPage({
   search,

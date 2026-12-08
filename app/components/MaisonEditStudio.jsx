@@ -7,7 +7,7 @@ import {
   Check,
   ArrowLeft, Search,
 } from "lucide-react";
-import { maisonProducts, productTileStyle } from "./maisonProducts";
+import { maisonProducts, productTileStyle } from "./maisonProductCatalog";
 import "./vell.css";
 import "./maison-shop.css";
 

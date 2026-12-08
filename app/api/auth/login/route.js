@@ -1,7 +1,7 @@
 import { NextResponse } from "next/server";
 import bcrypt from "bcryptjs";
-import { setSessionCookie } from "../../../lib/auth";
-import { getPrisma } from "../../../lib/prisma";
+import { setSessionCookie } from "../../../lib/sessionAuth";
+import { getPrisma } from "../../../lib/prismaClient";
 
 export const runtime = "nodejs";
 

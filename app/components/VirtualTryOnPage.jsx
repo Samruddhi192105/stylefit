@@ -24,7 +24,7 @@ import {
   ScanFace,
   Trash2,
 } from 'lucide-react';
-import { GarmentArt } from './GarmentArt';
+import { GarmentArt } from './GarmentIllustration';
 
 function TryOnPage({
   mode,

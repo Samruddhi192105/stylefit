@@ -1,12 +1,11 @@
 import { NextResponse } from "next/server";
-import { getAuthenticatedUser } from "../../lib/auth";
-import { uploadWardrobeImage, deleteWardrobeImage } from "../../lib/cloudinary";
-import { getPrisma } from "../../lib/prisma";
+import { getAuthenticatedUser } from "../../lib/sessionAuth";
+import { getPrisma } from "../../lib/prismaClient";
 import {
   isWardrobeCategory,
   MAX_WARDROBE_IMAGE_BYTES,
   validateWardrobeImage,
-} from "../../lib/wardrobe";
+} from "../../lib/wardrobeImageValidation";
 
 export const runtime = "nodejs";
 
@@ -93,28 +92,13 @@ export async function POST(request) {
     return NextResponse.json({ error: validation.error }, { status });
   }
 
-  let uploaded;
-  try {
-    uploaded = await uploadWardrobeImage(validation.buffer);
-  } catch (error) {
-    console.error(
-      "Wardrobe image upload failed.",
-      error instanceof Error ? error.message : "Unknown storage error",
-    );
-    return NextResponse.json(
-      { error: "Image storage is unavailable or not configured. Please try again later." },
-      { status: 502 },
-    );
-  }
-
   try {
     const item = await getPrisma().clothingItem.create({
       data: {
         name: name || null,
         category,
-        imageUrl: uploaded.imageUrl,
-        publicId: uploaded.publicId,
-        format: uploaded.format,
+        format: validation.format,
+        imageData: validation.buffer,
         userId: auth.user.id,
       },
       select: { id: true, name: true, category: true, createdAt: true },
@@ -122,18 +106,9 @@ export async function POST(request) {
 
     return NextResponse.json({ item: toWardrobeItem(item) }, { status: 201 });
   } catch (error) {
-    try {
-      await deleteWardrobeImage(uploaded.publicId);
-    } catch (cleanupError) {
-      console.error(
-        "Failed to clean up an unlinked wardrobe image.",
-        cleanupError instanceof Error ? cleanupError.message : "Unknown storage error",
-      );
-    }
-
     console.error("Wardrobe item creation failed.", error);
     return NextResponse.json(
-      { error: "The image was uploaded but could not be added to your wardrobe." },
+      { error: "The image could not be saved to your wardrobe." },
       { status: 500 },
     );
   }

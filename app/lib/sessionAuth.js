@@ -1,7 +1,7 @@
 import "server-only";
 import { createHmac, timingSafeEqual } from "node:crypto";
 import { cookies } from "next/headers";
-import { getPrisma } from "./prisma";
+import { getPrisma } from "./prismaClient";
 
 const COOKIE_NAME = "stylefit_session";
 const SESSION_MAX_AGE = 60 * 60 * 24 * 7;

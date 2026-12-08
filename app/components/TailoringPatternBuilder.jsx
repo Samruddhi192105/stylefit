@@ -7,6 +7,14 @@ import "./tailoring.css";
 
 const clothingSizes = ["XS", "S", "M", "L", "XL", "XXL"];
 const fabricTypes = ["Cotton", "Linen", "Silk", "Wool", "Other"];
+const wardrobeCategoryNames = {
+  TOPS: "Tops",
+  BOTTOMS: "Bottoms",
+  DRESSES: "Dresses",
+  SHOES: "Shoes",
+  ACCESSORIES: "Accessories",
+  OTHER: "Other",
+};
 
 const garmentOptions = [
   { id: "top", label: "Top / blouse", detail: "Front and back panels", icon: Shirt },
@@ -223,14 +231,30 @@ function createPattern(garment, values, lengthCm, seamAllowanceCm, size, fabric)
   };
 }
 
+function blobToDataUrl(blob) {
+  return new Promise((resolve, reject) => {
+    const reader = new FileReader();
+    reader.onload = () => {
+      if (typeof reader.result === "string") {
+        resolve(reader.result);
+      } else {
+        reject(new Error("The selected wardrobe photo could not be prepared."));
+      }
+    };
+    reader.onerror = () => reject(new Error("The selected wardrobe photo could not be prepared."));
+    reader.readAsDataURL(blob);
+  });
+}
+
 export default function TailoringTool({ measurements }) {
   const [garment, setGarment] = useState("top");
   const [size, setSize] = useState("M");
   const [fabric, setFabric] = useState("Cotton");
-  const [savedDresses, setSavedDresses] = useState([]);
-  const [selectedDressId, setSelectedDressId] = useState("");
+  const [savedWardrobeItems, setSavedWardrobeItems] = useState([]);
+  const [selectedWardrobeItemId, setSelectedWardrobeItemId] = useState("");
   const [wardrobeLoading, setWardrobeLoading] = useState(true);
   const [wardrobeError, setWardrobeError] = useState("");
+  const [generating, setGenerating] = useState(false);
   const [values, setValues] = useState({
     bust: measurements.bust || "88",
     waist: measurements.waist || "72",
@@ -243,12 +267,12 @@ export default function TailoringTool({ measurements }) {
   const [error, setError] = useState("");
   const svgRef = useRef(null);
   const fields = measurementFields[garment];
-  const selectedDress = savedDresses.find((item) => item.id === selectedDressId);
+  const selectedWardrobeItem = savedWardrobeItems.find((item) => item.id === selectedWardrobeItemId);
 
   useEffect(() => {
     let active = true;
 
-    async function loadSavedDresses() {
+    async function loadSavedWardrobe() {
       try {
         const response = await fetch("/api/wardrobe", { cache: "no-store" });
         const result = await response.json();
@@ -256,9 +280,8 @@ export default function TailoringTool({ measurements }) {
           throw new Error(result.error || "Unable to load saved dresses.");
         }
 
-        const dresses = result.items.filter((item) => item.category === "DRESSES");
         if (active) {
-          setSavedDresses(dresses);
+          setSavedWardrobeItems(result.items);
           setWardrobeError("");
         }
       } catch (loadError) {
@@ -270,7 +293,7 @@ export default function TailoringTool({ measurements }) {
       }
     }
 
-    loadSavedDresses();
+    loadSavedWardrobe();
     return () => {
       active = false;
     };
@@ -289,14 +312,29 @@ export default function TailoringTool({ measurements }) {
     setError("");
   }
 
-  function handleGenerate(event) {
+  async function handleGenerate(event) {
     event.preventDefault();
+    setGenerating(true);
     try {
-      setPattern(createPattern(garment, values, length, seamAllowance, size, fabric));
+      const nextPattern = createPattern(garment, values, length, seamAllowance, size, fabric);
+      if (selectedWardrobeItem) {
+        const response = await fetch(selectedWardrobeItem.imageUrl, { cache: "no-store" });
+        if (!response.ok) {
+          throw new Error("Unable to load the selected wardrobe photo for the cutout.");
+        }
+        nextPattern.reference = {
+          imageDataUrl: await blobToDataUrl(await response.blob()),
+          name: selectedWardrobeItem.name || "Saved wardrobe item",
+          category: wardrobeCategoryNames[selectedWardrobeItem.category] || "Other",
+        };
+      }
+      setPattern(nextPattern);
       setError("");
     } catch (generationError) {
       setPattern(null);
       setError(generationError.message);
+    } finally {
+      setGenerating(false);
     }
   }
 
@@ -323,7 +361,7 @@ export default function TailoringTool({ measurements }) {
         <div>
           <div className="eyebrow"><Scissors size={14} /> PERSONAL TAILORING</div>
           <h1>Made to <em>measure.</em></h1>
-          <p>Draft a cutout guide from your measurements, then share it with your tailor.</p>
+          <p>Generate a measurement-based cutout guide with an optional saved photo reference for your tailor.</p>
         </div>
       </div>
 
@@ -363,29 +401,33 @@ export default function TailoringTool({ measurements }) {
             </fieldset>
 
             <div className="tailoring-field-grid">
-              <label className="fit-select" htmlFor="tailoring-saved-dress">
-                Saved dress photo
+              <label className="fit-select" htmlFor="tailoring-saved-wardrobe-item">
+                Saved wardrobe photo
                 <select
-                  id="tailoring-saved-dress"
-                  value={selectedDressId}
-                  onChange={(event) => setSelectedDressId(event.target.value)}
-                  disabled={wardrobeLoading || savedDresses.length === 0}
+                  id="tailoring-saved-wardrobe-item"
+                  value={selectedWardrobeItemId}
+                  onChange={(event) => {
+                    setSelectedWardrobeItemId(event.target.value);
+                    setPattern(null);
+                    setError("");
+                  }}
+                  disabled={wardrobeLoading || savedWardrobeItems.length === 0}
                 >
                   <option value="">
-                    {wardrobeLoading ? "Loading saved dresses..." : "Choose a saved dress"}
+                    {wardrobeLoading ? "Loading saved wardrobe..." : "Choose a saved photo (optional)"}
                   </option>
-                  {savedDresses.map((item, index) => (
+                  {savedWardrobeItems.map((item, index) => (
                     <option key={item.id} value={item.id}>
-                      {item.name || `Saved dress ${index + 1}`}
+                      {item.name || `Saved item ${index + 1}`} · {wardrobeCategoryNames[item.category] || "Other"}
                     </option>
                   ))}
                 </select>
               </label>
             </div>
             {wardrobeError && <p className="tailoring-error" role="alert">{wardrobeError}</p>}
-            {!wardrobeLoading && !wardrobeError && savedDresses.length === 0 && (
+            {!wardrobeLoading && !wardrobeError && savedWardrobeItems.length === 0 && (
               <p className="tailoring-helper" role="status">
-                No saved dresses found. Add a dress to My Wardrobe to select it here.
+                No saved photos found. Add a photo to My Wardrobe to select it here.
               </p>
             )}
 
@@ -489,9 +531,9 @@ export default function TailoringTool({ measurements }) {
             </div>
 
             {error && <p className="tailoring-error" role="alert">{error}</p>}
-            <button className="tailoring-generate" type="submit">
+            <button className="tailoring-generate" type="submit" disabled={generating}>
               <Scissors size={17} />
-              Generate cutout
+              {generating ? "Preparing cutout..." : "Generate cutout"}
             </button>
           </form>
 
@@ -510,19 +552,19 @@ export default function TailoringTool({ measurements }) {
             </div>
           </div>
 
-          {selectedDress && (
+          {selectedWardrobeItem && (
             <>
               <div className="tailoring-preview-summary">
                 <div>
                   <span>WARDROBE REFERENCE</span>
-                  <strong>{selectedDress.name || "Saved dress"}</strong>
+                  <strong>{selectedWardrobeItem.name || "Saved wardrobe item"}</strong>
                 </div>
               </div>
               <div className="tailoring-svg-frame">
                 <Image
                   className="tailoring-svg"
-                  src={selectedDress.imageUrl}
-                  alt={selectedDress.name || "Selected saved dress"}
+                  src={selectedWardrobeItem.imageUrl}
+                  alt={selectedWardrobeItem.name || "Selected saved wardrobe item"}
                   width={560}
                   height={560}
                   unoptimized
@@ -547,15 +589,16 @@ export default function TailoringTool({ measurements }) {
                 <svg
                   ref={svgRef}
                   xmlns="http://www.w3.org/2000/svg"
-                  width={`${pattern.width}mm`}
+                  width={`${pattern.width + (pattern.reference ? 280 : 0)}mm`}
                   height={`${pattern.height}mm`}
-                  viewBox={`0 0 ${pattern.width} ${pattern.height}`}
+                  viewBox={`0 0 ${pattern.width + (pattern.reference ? 280 : 0)} ${pattern.height}`}
                   role="img"
                   aria-labelledby="tailoring-svg-title"
                   className="tailoring-svg"
                 >
                   <title id="tailoring-svg-title">
                     {pattern.title} cutout pattern, size {pattern.size}, {pattern.fabric}
+                    {pattern.reference ? `, with ${pattern.reference.name} photo reference` : ""}
                   </title>
                   <defs>
                     <pattern id="tailoring-grid" width="50" height="50" patternUnits="userSpaceOnUse">
@@ -570,6 +613,55 @@ export default function TailoringTool({ measurements }) {
                   <text x="24" y="44" fill="#74796d" fontSize="10" fontFamily="Arial, sans-serif">
                     SIZE {pattern.size} · FABRIC {pattern.fabric.toUpperCase()}
                   </text>
+                  {pattern.reference && (
+                    <g>
+                      <line
+                        x1={pattern.width + 20}
+                        y1="24"
+                        x2={pattern.width + 20}
+                        y2={pattern.height - 24}
+                        stroke="#d8d5cc"
+                        strokeWidth="1"
+                      />
+                      <text
+                        x={pattern.width + 40}
+                        y="30"
+                        fill="#354b3c"
+                        fontSize="12"
+                        fontWeight="700"
+                        fontFamily="Arial, sans-serif"
+                        letterSpacing="1"
+                      >
+                        SAVED PHOTO REFERENCE
+                      </text>
+                      <image
+                        href={pattern.reference.imageDataUrl}
+                        x={pattern.width + 40}
+                        y="48"
+                        width="220"
+                        height="270"
+                        preserveAspectRatio="xMidYMid meet"
+                      />
+                      <text
+                        x={pattern.width + 40}
+                        y="342"
+                        fill="#465345"
+                        fontSize="11"
+                        fontFamily="Arial, sans-serif"
+                      >
+                        {pattern.reference.name}
+                      </text>
+                      <text
+                        x={pattern.width + 40}
+                        y="360"
+                        fill="#74796d"
+                        fontSize="10"
+                        fontFamily="Arial, sans-serif"
+                      >
+                        Category: {pattern.reference.category}
+                      </text>
+                    </g>
+                  )}
                   {pattern.pieces.map((piece, index) => (
                     <g key={`${piece.label}-${index}`} transform={`translate(${piece.x} ${piece.y})`}>
                       <text

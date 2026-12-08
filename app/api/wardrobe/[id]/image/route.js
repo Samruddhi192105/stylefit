@@ -1,7 +1,7 @@
 import { NextResponse } from "next/server";
-import { getAuthenticatedUser } from "../../../../lib/auth";
-import { getPrivateWardrobeImageUrl } from "../../../../lib/cloudinary";
-import { getPrisma } from "../../../../lib/prisma";
+import { getAuthenticatedUser } from "../../../../lib/sessionAuth";
+import { getPrivateWardrobeImageUrl } from "../../../../lib/cloudinaryStorage";
+import { getPrisma } from "../../../../lib/prismaClient";
 
 export const runtime = "nodejs";
 
@@ -27,7 +27,7 @@ export async function GET(_request, { params }) {
   try {
     item = await getPrisma().clothingItem.findFirst({
       where: { id: params.id, userId: user.id },
-      select: { publicId: true, format: true },
+      select: { publicId: true, format: true, imageData: true },
     });
   } catch (error) {
     console.error("Wardrobe image lookup failed.", error);
@@ -35,6 +35,20 @@ export async function GET(_request, { params }) {
   }
   if (!item) {
     return NextResponse.json({ error: "Clothing item not found." }, { status: 404 });
+  }
+
+  if (item.imageData) {
+    return new NextResponse(item.imageData, {
+      headers: {
+        "Content-Type": contentTypes[item.format] || "application/octet-stream",
+        "Cache-Control": "private, no-store",
+        "Content-Disposition": "inline",
+        "X-Content-Type-Options": "nosniff",
+      },
+    });
+  }
+  if (!item.publicId) {
+    return NextResponse.json({ error: "This clothing image is unavailable." }, { status: 500 });
   }
 
   try {

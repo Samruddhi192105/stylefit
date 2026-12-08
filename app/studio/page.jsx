@@ -1,5 +1,5 @@
-import StyleFitApp from "../components/StyleFitApp";
-import { getAuthenticatedUser } from "../lib/auth";
+import StudioDashboard from "../components/StudioDashboard";
+import { getAuthenticatedUser } from "../lib/sessionAuth";
 import { redirect } from "next/navigation";
 
 const studioFeatures = ["tryon", "style", "wardrobe", "tailoring", "profile"];
@@ -14,5 +14,5 @@ export default async function StudioPage({ searchParams }) {
       ? requestedFeature
       : "tryon";
 
-  return <StyleFitApp initialTab={initialTab} userName={user.name} />;
+  return <StudioDashboard initialTab={initialTab} userName={user.name} />;
 }

@@ -1,8 +1,8 @@
 import { NextResponse } from "next/server";
-import { getAuthenticatedUser } from "../../../lib/auth";
-import { deleteWardrobeImage } from "../../../lib/cloudinary";
-import { getPrisma } from "../../../lib/prisma";
-import { isWardrobeCategory } from "../../../lib/wardrobe";
+import { getAuthenticatedUser } from "../../../lib/sessionAuth";
+import { deleteWardrobeImage } from "../../../lib/cloudinaryStorage";
+import { getPrisma } from "../../../lib/prismaClient";
+import { isWardrobeCategory } from "../../../lib/wardrobeImageValidation";
 
 export const runtime = "nodejs";
 
@@ -111,17 +111,19 @@ export async function DELETE(_request, { params }) {
     return NextResponse.json({ error: "Clothing item not found." }, { status: 404 });
   }
 
-  try {
-    await deleteWardrobeImage(item.publicId);
-  } catch (error) {
-    console.error(
-      "Wardrobe image deletion failed.",
-      error instanceof Error ? error.message : "Unknown storage error",
-    );
-    return NextResponse.json(
-      { error: "The image could not be removed from storage. The item is still in your wardrobe." },
-      { status: 502 },
-    );
+  if (item.publicId) {
+    try {
+      await deleteWardrobeImage(item.publicId);
+    } catch (error) {
+      console.error(
+        "Wardrobe image deletion failed.",
+        error instanceof Error ? error.message : "Unknown storage error",
+      );
+      return NextResponse.json(
+        { error: "The image could not be removed from storage. The item is still in your wardrobe." },
+        { status: 502 },
+      );
+    }
   }
 
   try {

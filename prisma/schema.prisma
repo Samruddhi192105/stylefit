@@ -36,9 +36,10 @@ model ClothingItem {
   id        String           @id @default(cuid())
   name      String?
   category  ClothingCategory @default(OTHER)
-  imageUrl  String
-  publicId  String           @unique
+  imageUrl  String?
+  publicId  String?          @unique
   format    String
+  imageData Bytes?           @db.ByteA
   createdAt DateTime         @default(now())
   updatedAt DateTime         @updatedAt
   userId    Int
