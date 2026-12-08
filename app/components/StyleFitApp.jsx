@@ -50,6 +50,25 @@ function App({ initialTab = 'tryon', userName = 'StyleFit Studio' }){
   const [cameraOpen,setCameraOpen] = useState(false);
   const fileRef = useRef(null), garmentRef = useRef(null), videoRef = useRef(null), streamRef = useRef(null);
   useEffect(()=>()=>{ if(streamRef.current) streamRef.current.getTracks().forEach(t=>t.stop()); },[]);
+  useEffect(()=>{
+    let active=true;
+    async function loadMeasurements(){
+      try {
+        const response=await fetch('/api/profile/measurements',{cache:'no-store'});
+        const result=await response.json();
+        if(!response.ok)throw new Error(result.error||'Unable to load your saved measurements.');
+        if(active&&result.profile){
+          setMeasurements(result.profile.measurements);
+          setSizes(result.profile.sizes);
+          setFitPreference(result.profile.fitPreference);
+        }
+      } catch(error){
+        if(active)setNotice(error.message||'Unable to load your saved measurements.');
+      }
+    }
+    loadMeasurements();
+    return ()=>{active=false;};
+  },[]);
   function imageFromFile(file, setter){ if(!file)return; if(!file.type.startsWith('image/')){setNotice('Please choose an image file.');return;} setter(URL.createObjectURL(file)); setGenerated(false); setNotice('Image ready to use.'); }
   async function startCamera(){
     try { const stream=await navigator.mediaDevices.getUserMedia({video:{facingMode:'user'},audio:false}); streamRef.current=stream; setCameraOpen(true); setTimeout(()=>{if(videoRef.current)videoRef.current.srcObject=stream;},80); }
@@ -63,6 +82,23 @@ function App({ initialTab = 'tryon', userName = 'StyleFit Studio' }){
   function stopCamera(){if(streamRef.current)streamRef.current.getTracks().forEach(t=>t.stop());streamRef.current=null;setCameraOpen(false);}
   function generate(){if(!personImage){setNotice('Upload or capture a person photo first.');return;}if(!garmentImage&&!garmentPrompt.trim()){setNotice('Upload a garment image or describe the garment first.');return;}setLoading(true);setNotice('');setTimeout(()=>{setLoading(false);setGenerated(true);setNotice('Your try-on preview is ready. Update your garment or description to create another.');},1200);}
   const setMeasure=(key,val)=>setMeasurements(m=>({...m,[key]:val}));
+  async function saveMeasurements(){
+    try {
+      const response=await fetch('/api/profile/measurements',{
+        method:'PUT',
+        headers:{'Content-Type':'application/json'},
+        body:JSON.stringify({measurements,sizes,fitPreference})
+      });
+      const result=await response.json();
+      if(!response.ok)throw new Error(result.error||'Unable to save your measurements.');
+      setMeasurements(result.profile.measurements);
+      setSizes(result.profile.sizes);
+      setFitPreference(result.profile.fitPreference);
+      setNotice('Your measurements have been saved.');
+    } catch(error){
+      setNotice(error.message||'Unable to save your measurements.');
+    }
+  }
   return <div className="app-shell">
     <aside className="sidebar">
       <div className="brand"><div className="brand-mark"><StyleFitMark /></div><div><strong>stylefit</strong><span>AI WARDROBE STUDIO</span></div></div>
@@ -93,7 +129,7 @@ function App({ initialTab = 'tryon', userName = 'StyleFit Studio' }){
             </div>
             <div className="photo-footer"><span><ScanFace size={15}/> Full-body or waist-up photos work best</span>{personImage&&<button onClick={()=>{setPersonImage('');setGenerated(false);}}>Clear photo</button>}</div>
             <div className="measurement-inline"><button className="measurement-toggle" onClick={()=>setShowMeasurements(v=>!v)}><div className="toggle-icon"><Ruler size={17}/></div><div><strong>Fit preferences & measurements</strong><span>Help us personalize your size suggestions</span></div><ChevronDown className={showMeasurements?'rotate':''} size={17}/></button>
-              {showMeasurements&&<div className="measurement-content"><div className="segmented"><button className={measureMode==='manual'?'active':''} onClick={()=>setMeasureMode('manual')}>Enter manually</button><button className={measureMode==='estimate'?'active':''} onClick={()=>setMeasureMode('estimate')}>AI-assisted estimate</button></div>{measureMode==='estimate'&&<div className="estimate-note"><Info size={15}/> Enter your height and measurements to build a more complete fit profile.</div>}<div className="size-input-block"><h3>Usual clothing sizes</h3><p>Select your current sizes to help personalize fit suggestions.</p><div className="size-input-grid">{[['tops','Tops / shirts',['XS','S','M','L','XL','XXL']],['bottoms','Trousers / jeans',['XS','S','M','L','XL','XXL']],['dresses','Dresses',['XS','S','M','L','XL','XXL']],['shoes','Shoes (UK)',['UK 3','UK 4','UK 5','UK 6','UK 7','UK 8','UK 9','UK 10']]].map(([k,label,opts])=><label key={k}>{label}<select value={sizes[k]} onChange={e=>setSize(k,e.target.value)}>{opts.map(opt=><option key={opt}>{opt}</option>)}</select></label>)}</div><label className="fit-select">Preferred fit<select value={fitPreference} onChange={e=>setFitPreference(e.target.value)}><option>Slim</option><option>Regular</option><option>Relaxed</option><option>Oversized</option></select></label></div><div className="measurement-fields">{[['height','Height','cm'],['bust','Bust / chest','cm'],['waist','Waist','cm'],['hip','Hip','cm'],['shoulder','Shoulder width','cm']].map(([k,l,u])=><label key={k}>{l}<div className="input-unit"><input type="number" min="0" value={measurements[k]} onChange={e=>setMeasure(k,e.target.value)}/><span>{u}</span></div></label>)}</div><div className="measurement-foot"><span><Info size={13}/> Measurements are optional.</span><button onClick={()=>setNotice('Your measurements have been updated.')}>Save measurements</button></div></div>}
+              {showMeasurements&&<div className="measurement-content"><div className="segmented"><button className={measureMode==='manual'?'active':''} onClick={()=>setMeasureMode('manual')}>Enter manually</button><button className={measureMode==='estimate'?'active':''} onClick={()=>setMeasureMode('estimate')}>AI-assisted estimate</button></div>{measureMode==='estimate'&&<div className="estimate-note"><Info size={15}/> Enter your height and measurements to build a more complete fit profile.</div>}<div className="size-input-block"><h3>Usual clothing sizes</h3><p>Select your current sizes to help personalize fit suggestions.</p><div className="size-input-grid">{[['tops','Tops / shirts',['XS','S','M','L','XL','XXL']],['bottoms','Trousers / jeans',['XS','S','M','L','XL','XXL']],['dresses','Dresses',['XS','S','M','L','XL','XXL']],['shoes','Shoes (UK)',['UK 3','UK 4','UK 5','UK 6','UK 7','UK 8','UK 9','UK 10']]].map(([k,label,opts])=><label key={k}>{label}<select value={sizes[k]} onChange={e=>setSize(k,e.target.value)}>{opts.map(opt=><option key={opt}>{opt}</option>)}</select></label>)}</div><label className="fit-select">Preferred fit<select value={fitPreference} onChange={e=>setFitPreference(e.target.value)}><option>Slim</option><option>Regular</option><option>Relaxed</option><option>Oversized</option></select></label></div><div className="measurement-fields">{[['height','Height','cm'],['bust','Bust / chest','cm'],['waist','Waist','cm'],['hip','Hip','cm'],['shoulder','Shoulder width','cm']].map(([k,l,u])=><label key={k}>{l}<div className="input-unit"><input type="number" min="0" value={measurements[k]} onChange={e=>setMeasure(k,e.target.value)}/><span>{u}</span></div></label>)}</div><div className="measurement-foot"><span><Info size={13}/> Measurements are optional.</span><button onClick={saveMeasurements}>Save measurements</button></div></div>}
             </div>
           </section>
           <section className="panel garment-panel">
@@ -107,7 +143,7 @@ function App({ initialTab = 'tryon', userName = 'StyleFit Studio' }){
         <footer className="page-footer"><span>✦ Designed for a more confident way to shop.</span><span>StyleFit AI · Your personal style studio</span></footer>
       </div>}
       {activeTab==='tailoring'&&<TailoringTool measurements={measurements}/>}
-      {activeTab==='profile'&&<div className="page-content secondary-page"><div className="page-heading"><div><div className="eyebrow"><Ruler size={14}/> YOUR FIT PROFILE</div><h1>Fit that feels <em>like you.</em></h1><p>Add your measurements and clothing sizes to keep your fit preferences in one place.</p></div></div><div className="profile-layout"><section className="panel profile-panel"><div className="panel-heading"><div className="toggle-icon"><Ruler size={18}/></div><div><h2>Body measurements</h2><p>Use centimetres. Measure over light clothing for consistency.</p></div></div><div className="profile-size-fields"><h3>Usual clothing sizes</h3><p>Choose your current size in each category. Brand sizing can vary.</p><div className="size-input-grid">{[['tops','Tops / shirts',['XS','S','M','L','XL','XXL']],['bottoms','Trousers / jeans',['XS','S','M','L','XL','XXL']],['dresses','Dresses',['XS','S','M','L','XL','XXL']],['shoes','Shoes (UK)',['UK 3','UK 4','UK 5','UK 6','UK 7','UK 8','UK 9','UK 10']]].map(([k,label,opts])=><label key={k}>{label}<select value={sizes[k]} onChange={e=>setSize(k,e.target.value)}>{opts.map(opt=><option key={opt}>{opt}</option>)}</select></label>)}</div><label className="fit-select">Preferred fit<select value={fitPreference} onChange={e=>setFitPreference(e.target.value)}><option>Slim</option><option>Regular</option><option>Relaxed</option><option>Oversized</option></select></label></div><div className="profile-fields">{[['height','Height','cm'],['bust','Bust / chest','cm'],['waist','Waist','cm'],['hip','Hip','cm'],['shoulder','Shoulder width','cm']].map(([k,l,u])=><label key={k}>{l}<div className="input-unit"><input type="number" value={measurements[k]} onChange={e=>setMeasure(k,e.target.value)}/><span>{u}</span></div></label>)}</div><div className="profile-actions"><button className="btn-secondary" onClick={()=>{setMeasurements({height:'',bust:'',waist:'',hip:'',shoulder:''});setSizes({tops:'M',bottoms:'M',dresses:'M',shoes:'UK 6'});setFitPreference('Regular');}}>Clear all</button><button className="btn-primary" onClick={()=>setNotice('Your fit profile has been updated.')}>Save profile <Check size={15}/></button></div></section><section className="panel size-panel"><div className="size-icon"><Ruler size={23}/></div><h2>Size guidance</h2><p>Compare your measurements with the size chart to find a more confident fit.</p><div className="size-demo"><span>SIZE SUGGESTION</span><strong>M</strong><small>Keep your measurements up to date for more relevant fit guidance.</small></div><div className="size-warning"><Info size={15}/> Use accurate measurements to make more confident sizing decisions.</div></section></div></div>}
+      {activeTab==='profile'&&<div className="page-content secondary-page"><div className="page-heading"><div><div className="eyebrow"><Ruler size={14}/> YOUR FIT PROFILE</div><h1>Fit that feels <em>like you.</em></h1><p>Add your measurements and clothing sizes to keep your fit preferences in one place.</p></div></div><div className="profile-layout"><section className="panel profile-panel"><div className="panel-heading"><div className="toggle-icon"><Ruler size={18}/></div><div><h2>Body measurements</h2><p>Use centimetres. Measure over light clothing for consistency.</p></div></div><div className="profile-size-fields"><h3>Usual clothing sizes</h3><p>Choose your current size in each category. Brand sizing can vary.</p><div className="size-input-grid">{[['tops','Tops / shirts',['XS','S','M','L','XL','XXL']],['bottoms','Trousers / jeans',['XS','S','M','L','XL','XXL']],['dresses','Dresses',['XS','S','M','L','XL','XXL']],['shoes','Shoes (UK)',['UK 3','UK 4','UK 5','UK 6','UK 7','UK 8','UK 9','UK 10']]].map(([k,label,opts])=><label key={k}>{label}<select value={sizes[k]} onChange={e=>setSize(k,e.target.value)}>{opts.map(opt=><option key={opt}>{opt}</option>)}</select></label>)}</div><label className="fit-select">Preferred fit<select value={fitPreference} onChange={e=>setFitPreference(e.target.value)}><option>Slim</option><option>Regular</option><option>Relaxed</option><option>Oversized</option></select></label></div><div className="profile-fields">{[['height','Height','cm'],['bust','Bust / chest','cm'],['waist','Waist','cm'],['hip','Hip','cm'],['shoulder','Shoulder width','cm']].map(([k,l,u])=><label key={k}>{l}<div className="input-unit"><input type="number" value={measurements[k]} onChange={e=>setMeasure(k,e.target.value)}/><span>{u}</span></div></label>)}</div><div className="profile-actions"><button className="btn-secondary" onClick={()=>{setMeasurements({height:'',bust:'',waist:'',hip:'',shoulder:''});setSizes({tops:'M',bottoms:'M',dresses:'M',shoes:'UK 6'});setFitPreference('Regular');}}>Clear all</button><button className="btn-primary" onClick={saveMeasurements}>Save profile <Check size={15}/></button></div></section><section className="panel size-panel"><div className="size-icon"><Ruler size={23}/></div><h2>Size guidance</h2><p>Compare your measurements with the size chart to find a more confident fit.</p><div className="size-demo"><span>SIZE SUGGESTION</span><strong>M</strong><small>Keep your measurements up to date for more relevant fit guidance.</small></div><div className="size-warning"><Info size={15}/> Use accurate measurements to make more confident sizing decisions.</div></section></div></div>}
     </main>
     <div className="toast-space" aria-live="polite"/>
   </div>
