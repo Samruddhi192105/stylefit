@@ -19,6 +19,57 @@ Responsive frontend prototype for the StyleFit AI virtual try-on student project
    ```
 5. Open http://localhost:3000
 
+## Authentication
+
+Authentication uses the existing Prisma `User` model and generated client. Add a
+random secret of at least 32 bytes to your local `.env` file:
+
+```env
+AUTH_SECRET=<random-secret>
+```
+
+Generate a value with `node -e "console.log(require('crypto').randomBytes(32).toString('base64url'))"`.
+Registration is available from `/login`; successful login opens `/studio`, which
+redirects unauthenticated visitors to `/login`. Use the Log out button in the studio
+header to end the cookie session.
+
+## My Wardrobe Image Storage
+
+New My Wardrobe image uploads are stored as PostgreSQL `BYTEA` data in the
+`ClothingItem` table. They are served through an authenticated, user-scoped app
+route; image bytes and storage identifiers are not returned by the wardrobe list
+API.
+
+Apply the checked-in database migration and regenerate the Prisma client:
+
+```bash
+npx prisma migrate dev
+npx prisma generate
+```
+
+For production, apply migrations with `npx prisma migrate deploy` as part of your
+release process, then run `npx prisma generate` during the build. `migrate dev`
+requires a usable shadow database.
+
+Existing Cloudinary-backed records remain readable. To copy any such images into
+PostgreSQL, configure the server-only `CLOUDINARY_CLOUD_NAME`,
+`CLOUDINARY_API_KEY`, and `CLOUDINARY_API_SECRET` environment variables, then run:
+
+```bash
+node scripts/backfill-wardrobe-images.mjs
+```
+
+The script validates downloaded file signatures and sizes, can be rerun safely,
+and leaves Cloudinary originals in place. Cloudinary credentials are not needed
+for new uploads or when there are no legacy images to migrate.
+
+Sign in and open **My Wardrobe** in the studio sidebar. Choose a JPG, JPEG, PNG,
+or WEBP image up to 8 MB, preview it, optionally add a name, choose a category,
+and upload. To verify isolation, sign in as a second user and confirm their list
+is separate; requests to edit/delete the first user's item ID should return 404.
+Deleting an item removes its database record and any associated legacy Cloudinary
+asset.
+
 For a production build, run `npm run build`, then `npm start`.
 
 ## Included

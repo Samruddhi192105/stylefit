@@ -1,0 +1,49 @@
+// This is your Prisma schema file,
+// learn more about it in the docs: https://pris.ly/d/prisma-schema
+
+// Get a free hosted Postgres database in seconds: `npx create-db`
+
+generator client {
+  provider = "prisma-client"
+  output   = "../app/generated/prisma"
+}
+
+datasource db {
+  provider = "postgresql"
+}
+
+enum ClothingCategory {
+  TOPS
+  BOTTOMS
+  DRESSES
+  SHOES
+  ACCESSORIES
+  OTHER
+}
+
+model User {
+  id            Int            @id @default(autoincrement())
+  name          String
+  email         String         @unique
+  passwordHash  String
+  fitProfile    Json?          @db.JsonB
+  createdAt     DateTime       @default(now())
+  updatedAt     DateTime       @updatedAt
+  clothingItems ClothingItem[]
+}
+
+model ClothingItem {
+  id        String           @id @default(cuid())
+  name      String?
+  category  ClothingCategory @default(OTHER)
+  imageUrl  String?
+  publicId  String?          @unique
+  format    String
+  imageData Bytes?           @db.ByteA
+  createdAt DateTime         @default(now())
+  updatedAt DateTime         @updatedAt
+  userId    Int
+  user      User             @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@index([userId, category, createdAt])
+}

@@ -310,6 +310,12 @@
   background: #1e2d25;
 }
 
+.auth-submit:disabled {
+  cursor: wait;
+  opacity: .7;
+  transform: none;
+}
+
 .auth-message {
   margin: 0;
   padding: 10px 12px;
@@ -318,6 +324,11 @@
   color: #705d3c;
   font-size: 12px;
   line-height: 1.5;
+}
+
+.auth-message[data-state="success"] {
+  background: #eaf3e9;
+  color: #35583b;
 }
 
 .auth-demo-note {

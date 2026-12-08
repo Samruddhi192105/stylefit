@@ -9,15 +9,54 @@ export default function LoginPage() {
   const [mode, setMode] = useState("login");
   const [showPassword, setShowPassword] = useState(false);
   const [message, setMessage] = useState("");
+  const [messageType, setMessageType] = useState("error");
+  const [loading, setLoading] = useState(false);
 
   function changeMode(nextMode) {
     setMode(nextMode);
     setMessage("");
+    setMessageType("error");
   }
 
-  function handleSubmit(event) {
+  async function handleSubmit(event) {
     event.preventDefault();
-    setMessage("Authentication is not connected yet. This form is a front-end preview.");
+    setMessage("");
+    setLoading(true);
+
+    const formData = new FormData(event.currentTarget);
+    const payload = {
+      email: formData.get("email"),
+      password: formData.get("password"),
+    };
+    if (mode === "signup") payload.name = formData.get("name");
+
+    try {
+      const response = await fetch(`/api/auth/${mode === "signup" ? "register" : "login"}`, {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify(payload),
+      });
+      const result = await response.json();
+
+      if (!response.ok) {
+        setMessage(result.error || "Something went wrong. Please try again.");
+        setMessageType("error");
+        return;
+      }
+
+      if (mode === "login") {
+        window.location.assign(result.redirectTo);
+        return;
+      }
+
+      setMessage(result.message);
+      setMessageType("success");
+    } catch {
+      setMessage("Unable to reach the server. Please try again.");
+      setMessageType("error");
+    } finally {
+      setLoading(false);
+    }
   }
 
   return (
@@ -124,15 +163,23 @@ export default function LoginPage() {
               </span>
             </label>
 
-            <button className="auth-submit" type="submit">
-              {mode === "login" ? "Log in" : "Create account"}
+            <button className="auth-submit" type="submit" disabled={loading}>
+              {loading ? "Please wait..." : mode === "login" ? "Log in" : "Create account"}
               <ArrowRight size={17} />
             </button>
-            {message && <p className="auth-message" role="status">{message}</p>}
+            {message && (
+              <p
+                className="auth-message"
+                data-state={messageType}
+                role={messageType === "error" ? "alert" : "status"}
+              >
+                {message}
+              </p>
+            )}
           </form>
 
           <p className="auth-demo-note">
-            Front-end preview only. Account authentication is not connected yet.
+            Your account details are protected with secure password storage.
           </p>
         </section>
       </div>
