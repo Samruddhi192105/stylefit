@@ -33,6 +33,42 @@ Registration is available from `/login`; successful login opens `/studio`, which
 redirects unauthenticated visitors to `/login`. Use the Log out button in the studio
 header to end the cookie session.
 
+## My Wardrobe and Cloudinary
+
+My Wardrobe uploads clothing images to Cloudinary as private assets. Add these
+server-only variables to `.env` and your deployment environment; do not prefix
+them with `NEXT_PUBLIC_`:
+
+```env
+CLOUDINARY_CLOUD_NAME=<cloud-name>
+CLOUDINARY_API_KEY=<api-key>
+CLOUDINARY_API_SECRET=<api-secret>
+```
+
+In the Cloudinary dashboard, find the cloud name, API key, and API secret under
+**Settings → Access Keys**. The API secret is used only by server routes. Wardrobe
+images are served through an authenticated app route; the original Cloudinary URL
+and public ID are not returned to the browser.
+
+Apply the checked-in database migration and regenerate the Prisma client:
+
+```bash
+npx prisma migrate dev
+npx prisma generate
+```
+
+For production, apply migrations with `npx prisma migrate deploy` as part of your
+release process, then run `npx prisma generate` during the build. `migrate dev`
+requires a usable shadow database.
+
+After configuring Cloudinary and migrating, sign in and open **My Wardrobe** in
+the studio sidebar. Choose a JPG, JPEG, PNG, or WEBP image up to 8 MB, preview it,
+optionally add a name, choose a category, and upload. To verify isolation, sign in
+as a second user and confirm their list is separate; requests to edit/delete the
+first user's item ID should return 404. Deleting an item removes the Cloudinary
+asset and its database row; confirm both in the Cloudinary Media Library and
+PostgreSQL.
+
 For a production build, run `npm run build`, then `npm start`.
 
 ## Included

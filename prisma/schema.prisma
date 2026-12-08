@@ -11,11 +11,37 @@ generator client {
 datasource db {
   provider = "postgresql"
 }
+
+enum ClothingCategory {
+  TOPS
+  BOTTOMS
+  DRESSES
+  SHOES
+  ACCESSORIES
+  OTHER
+}
+
 model User {
-  id           Int      @id @default(autoincrement())
-  name         String
-  email        String   @unique
-  passwordHash String
-  createdAt    DateTime @default(now())
-  updatedAt    DateTime @updatedAt
+  id            Int            @id @default(autoincrement())
+  name          String
+  email         String         @unique
+  passwordHash  String
+  createdAt     DateTime       @default(now())
+  updatedAt     DateTime       @updatedAt
+  clothingItems ClothingItem[]
+}
+
+model ClothingItem {
+  id        String           @id @default(cuid())
+  name      String?
+  category  ClothingCategory @default(OTHER)
+  imageUrl  String
+  publicId  String           @unique
+  format    String
+  createdAt DateTime         @default(now())
+  updatedAt DateTime         @updatedAt
+  userId    Int
+  user      User             @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@index([userId, category, createdAt])
 }

@@ -2,7 +2,7 @@ import StyleFitApp from "../components/StyleFitApp";
 import { getAuthenticatedUser } from "../lib/auth";
 import { redirect } from "next/navigation";
 
-const studioFeatures = ["tryon", "style", "tailoring", "profile"];
+const studioFeatures = ["tryon", "style", "wardrobe", "tailoring", "profile"];
 
 export default async function StudioPage({ searchParams }) {
   const user = await getAuthenticatedUser();
